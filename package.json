@@ -1,0 +1,33 @@
+{
+  "name": "factory-sensor-monitoring",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MQTT demo: Mosquitto, 48 simulated sensors, an ingest service and a live factory floor dashboard",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p dashboard/tsconfig.json",
+    "build": "vite build dashboard",
+    "test": "node --test tests/unit.test.ts",
+    "test:e2e": "node --test tests/e2e.test.ts",
+    "packet-size": "node scripts/packet-size.ts"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "mqtt": "5.18.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "mqtt-packet": "9.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

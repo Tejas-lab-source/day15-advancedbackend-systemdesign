@@ -1,0 +1,20 @@
+# Least privilege: each user can do only what its job needs.
+
+# Machines send data about themselves and listen for commands
+user device
+topic write factory/+/+/temperature
+topic write factory/+/+/vibration
+topic write factory/+/+/pressure
+topic write factory/+/+/status
+topic write factory/+/+/state
+topic read factory/+/+/cmd
+
+# The backend reads everything, raises alerts and sends commands
+user ingest
+topic read factory/#
+topic write factory/+/+/alert
+topic write factory/+/+/cmd
+
+# Browsers can only watch
+user dashboard
+topic read factory/#
