@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build (includes type check) and start the full stack
+        run: docker compose up -d --build --wait
+      - name: Unit tests
+        run: docker compose exec -T simulator npm test
+      - name: End-to-end tests with the real broker, including the failure demo
+        run: docker compose exec -T simulator npm run test:e2e
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs

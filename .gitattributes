@@ -1,0 +1,5 @@
+# Shell scripts run inside Linux containers, so they must keep LF line endings on Windows too.
+* text=auto
+*.sh text eol=lf
+broker/* text eol=lf
+*.png binary
