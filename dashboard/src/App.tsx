@@ -27,6 +27,7 @@ export function App() {
     const root = document.documentElement;
     const dark = getComputedStyle(root).colorScheme === "dark";
     root.dataset.theme = dark ? "light" : "dark";
+    localStorage.setItem("theme", root.dataset.theme); // so a new dashboard tab looks the same
   }
 
   return (
