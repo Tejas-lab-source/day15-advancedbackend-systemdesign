@@ -2,6 +2,7 @@
 import express from "express";
 import { config, credentials } from "../shared/config.ts";
 import { log } from "../shared/log.ts";
+import { LIMITS } from "./alerts.ts";
 import { startIngest } from "./mqtt.ts";
 import { Store } from "./store.ts";
 
@@ -24,7 +25,7 @@ app.get("/api/broker", (_req, res) => {
 });
 
 app.get("/api/alerts", (_req, res) => void res.json(store.recentAlerts()));
-app.get("/api/stats", (_req, res) => void res.json({ storedReadings: store.countReadings() }));
+app.get("/api/stats", (_req, res) => void res.json({ storedReadings: store.countReadings(), limits: LIMITS }));
 
 app.get("/api/machines/:line/:machine/summary", (req, res) => {
   res.json(store.summary(req.params.line, req.params.machine, Date.now() - SUMMARY_WINDOW_MS));

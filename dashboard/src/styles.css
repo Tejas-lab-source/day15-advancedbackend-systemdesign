@@ -1,0 +1,111 @@
+/* light-dark() picks a colour from the active color-scheme, so both themes live in one list */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#eef1f4, #12171c);
+  --panel: light-dark(#ffffff, #1c232a);
+  --border: light-dark(#cdd5dd, #35404a);
+  --text: light-dark(#17202a, #edf2f6);
+  --muted: light-dark(#52606d, #a5b3bf);
+  --running: light-dark(#14734a, #58d39b);
+  --stopped: light-dark(#8a5300, #ffc04d);
+  --offline: light-dark(#b8202a, #ff8087);
+  --accent: light-dark(#1a5fb4, #7db8ff);
+  font: 17px/1.35 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); }
+main { max-width: 1900px; margin: 0 auto; padding: 16px 24px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1 { font-size: 32px; letter-spacing: -0.02em; }
+h2 { font-size: 24px; }
+h3 { font-size: 17px; margin-top: 16px; }
+small { font-weight: 400; color: var(--muted); }
+code { font-family: ui-monospace, Consolas, Menlo, monospace; }
+
+button {
+  font: inherit; font-weight: 600; color: var(--text); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: 0.45; }
+
+.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.badge { border: 1px dashed var(--muted); border-radius: 6px; padding: 3px 10px; color: var(--muted); font-weight: 600; }
+.link { font-weight: 600; }
+.link::before { content: "●"; margin-right: 6px; }
+.link.up { color: var(--running); }
+.link.down { color: var(--offline); }
+.banner { margin-top: 12px; padding: 10px 16px; border: 2px solid var(--offline); border-radius: 8px; color: var(--offline); font-weight: 600; }
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr 2fr; gap: 12px; margin: 14px 0; }
+.kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; }
+.kpi .number { display: block; font-size: 34px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kpi .number small { font-size: 22px; }
+.label { color: var(--muted); font-size: 16px; }
+.kpi.running .number { color: var(--running); }
+.kpi.stopped .number { color: var(--stopped); }
+.kpi.offline .number { color: var(--offline); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 16px; align-items: stretch; }
+.floor { display: grid; gap: 12px; align-content: stretch; }
+.line { display: grid; grid-template-columns: 76px repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.line h2 { font-size: 20px; align-self: center; }
+.empty { padding: 48px; text-align: center; color: var(--muted); font-size: 20px; }
+
+.card { display: grid; gap: 6px; padding: 14px; min-height: 172px; text-align: left; font-weight: 400; border-width: 2px; align-content: space-between; }
+.card.selected { outline: 3px solid var(--accent); outline-offset: 1px; }
+.card.stopped { border-color: var(--stopped); }
+.card.offline { border-color: var(--offline); background: color-mix(in srgb, var(--offline) 13%, var(--panel)); }
+.card.offline .readings { opacity: 0.6; }
+.last-known { color: var(--offline); font-weight: 600; font-size: 16px; }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 19px; }
+.pill { font-size: 15px; font-weight: 700; text-transform: uppercase; border: 1.5px solid currentColor; border-radius: 6px; padding: 1px 8px; }
+.pill.running { color: var(--running); }
+.pill.stopped { color: var(--stopped); }
+.pill.offline { color: var(--panel); background: var(--offline); border-color: var(--offline); }
+.readings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.reading { display: grid; }
+.reading .label { font-size: 14px; }
+.reading .value { font-size: 30px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.reading .unit { font-size: 14px; color: var(--muted); }
+.reading.high .value, .reading.high .unit { color: var(--offline); }
+
+aside { display: grid; grid-template-rows: auto minmax(275px, 1fr); gap: 16px; min-height: 0; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+.panel-title { display: flex; justify-content: space-between; align-items: center; }
+.topic { color: var(--muted); }
+.main-button { width: 100%; margin-top: 10px; padding: 12px; font-size: 21px; color: var(--panel); border: 0; }
+.main-button.stop { background: var(--offline); }
+.main-button.start { background: var(--running); }
+.note { margin-top: 6px; color: var(--muted); font-size: 16px; }
+.demo-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; margin-top: 4px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 0; }
+th { color: var(--muted); font-weight: 600; }
+th:first-child, td:first-child { text-align: left; }
+
+/* The list scrolls inside the panel, so new messages never push the page down */
+.feed { display: flex; flex-direction: column; min-height: 0; }
+.feed h3 { margin: 0 0 6px; }
+.feed ul { list-style: none; flex: 1 1 0; min-height: 0; overflow-y: auto; }
+.feed li { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+.event-text { display: grid; flex: 1; min-width: 0; }
+.event-text code { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed .qos { font-size: 14px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.feed time { font-size: 14px; color: var(--muted); }
+.feed .good strong { color: var(--running); }
+.feed .bad strong { color: var(--offline); }
+.feed .warn strong { color: var(--stopped); }
+
+@media (max-width: 1250px) {
+  .layout { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .line { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .line h2 { grid-column: 1 / -1; }
+  aside { grid-template-rows: auto 360px; }
+}

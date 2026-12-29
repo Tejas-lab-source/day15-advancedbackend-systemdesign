@@ -1,0 +1,84 @@
+name: factory-sensors
+
+services:
+  # Runs once: creates random broker passwords in the "secrets" volume, then exits
+  setup:
+    image: eclipse-mosquitto:2.1.4-alpine
+    user: root
+    entrypoint: ["sh", "/setup.sh"]
+    volumes:
+      - ./broker/setup.sh:/setup.sh:ro
+      - secrets:/secrets
+
+  broker:
+    image: eclipse-mosquitto:2.1.4-alpine
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-1883}:1883"
+      - "127.0.0.1:${MQTT_WS_PORT:-9001}:9001"
+    volumes:
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./broker/acl:/mosquitto/config/acl:ro
+      - secrets:/secrets:ro
+      - broker-data:/mosquitto/data
+    healthcheck:
+      # Healthy = a real login and subscribe works, not only "the port is open"
+      test: ["CMD-SHELL", 'mosquitto_sub -u dashboard -P "$$(cat /secrets/dashboard)" -t factory/health -E -W 3']
+      # Check often while starting, then rarely, so the broker log stays readable
+      start_period: 30s
+      start_interval: 1s
+      interval: 60s
+      timeout: 5s
+    restart: unless-stopped
+
+  ingest:
+    build: .
+    image: factory-sensors-app
+    command: ["node", "ingest/main.ts"]
+    depends_on:
+      broker: { condition: service_healthy }
+    environment:
+      MQTT_URL: mqtt://broker:1883
+      MQTT_WS_PORT: ${MQTT_WS_PORT:-9001}
+      SIMULATOR_URL: http://simulator:4000
+      KEEPALIVE_SECONDS: ${KEEPALIVE_SECONDS:-5}
+      DB_PATH: /data/factory.db
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    volumes:
+      - secrets:/secrets:ro
+      - app-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      start_period: 30s
+      start_interval: 1s
+      interval: 10s
+      timeout: 3s
+    restart: unless-stopped
+
+  simulator:
+    image: factory-sensors-app
+    command: ["node", "simulator/main.ts"]
+    depends_on:
+      # Also makes sure the shared image is built first
+      ingest: { condition: service_healthy }
+    environment:
+      MQTT_URL: mqtt://broker:1883
+      API_URL: http://ingest:8080
+      KEEPALIVE_SECONDS: ${KEEPALIVE_SECONDS:-5}
+      READING_INTERVAL_MS: ${READING_INTERVAL_MS:-2000}
+    volumes:
+      - secrets:/secrets:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      start_period: 30s
+      start_interval: 1s
+      interval: 10s
+      timeout: 3s
+    restart: unless-stopped
+
+volumes:
+  secrets:
+  broker-data:
+  app-data:

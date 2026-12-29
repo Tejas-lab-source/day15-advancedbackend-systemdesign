@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import type { Alert, Reading, Sensor, Status } from "../shared/topics.ts";
+import type { Alert, Reading, Sensor } from "../shared/topics.ts";
 
 const KEEP_READINGS_MS = 60 * 60 * 1000; // one hour is enough for a demo
 
@@ -16,7 +16,6 @@ export class Store {
       CREATE INDEX IF NOT EXISTS readings_by_time ON readings (ts);
       CREATE TABLE IF NOT EXISTS alerts (
         id TEXT PRIMARY KEY, line TEXT, machine TEXT, sensor TEXT, value REAL, "limit" REAL, ts INTEGER);
-      CREATE TABLE IF NOT EXISTS status_history (line TEXT, machine TEXT, online INTEGER, reason TEXT, ts INTEGER);
     `);
   }
 
@@ -28,11 +27,6 @@ export class Store {
   addAlert(a: Alert): void {
     this.db.prepare("INSERT INTO alerts VALUES (?, ?, ?, ?, ?, ?, ?)")
       .run(a.id, a.line, a.machine, a.sensor, a.value, a.limit, a.ts);
-  }
-
-  addStatusChange(line: string, machine: string, status: Status, ts: number): void {
-    this.db.prepare("INSERT INTO status_history VALUES (?, ?, ?, ?, ?)")
-      .run(line, machine, status.online ? 1 : 0, status.reason, ts);
   }
 
   recentAlerts(): Alert[] {

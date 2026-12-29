@@ -80,10 +80,9 @@ export function startIngest(store: Store) {
 
   function handleStatus(line: string, machine: string, status: Status): void {
     const name = `${line}/${machine}`;
-    // We can see the same status twice (retained copy, or QoS 1 duplicate). Record only changes.
+    // We can see the same status twice (retained copy, or QoS 1 duplicate). Report only changes.
     if (online.get(name) === status.online) return;
     online.set(name, status.online);
-    store.addStatusChange(line, machine, status, Date.now());
     if (status.online) log("ONLINE", `${name} connected`);
     else if (status.reason === "last-will") log("LWT", `${name} is OFFLINE: the broker published its Last Will`);
     else log("OFFLINE", `${name} said goodbye with a clean disconnect`);
