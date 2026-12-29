@@ -37,7 +37,7 @@ sequenceDiagram
   D->>B: CONNECT (keep-alive 5 s, Last Will = "offline")
   B-->>D: CONNACK
   D->>B: PUBLISH status "online" (retained)
-  U->>B: SUBSCRIBE factory/#
+  U->>B: SUBSCRIBE factory/#35;
   B-->>U: retained status "online"
   loop every 2 seconds
     D->>B: PUBLISH temperature (QoS 0)
@@ -46,7 +46,7 @@ sequenceDiagram
   Note over D: Process is killed. No DISCONNECT is sent.
   B->>U: PUBLISH status "offline" (the Last Will)
   participant N as New dashboard
-  N->>B: SUBSCRIBE factory/#
+  N->>B: SUBSCRIBE factory/#35;
   B-->>N: retained status "offline" and last readings
 ```
 
